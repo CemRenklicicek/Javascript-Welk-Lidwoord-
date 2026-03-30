@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="nl"> 
+    <head>
+        <meta charset="UTF-8">
+        <title>Welk Lidwoord?</title>
+    <link rel="stylesheet" href="style.css">
+    </head>
+
+<body>
+
+
+<div id="menu-container">
+
+
+        
+    <div id="logo-screen">
+        <div id="logo">Welk Lidwoord?</div>
+</div>
+
+
+    <div id="start-screen">
+        <div class="menu-panel">
+
+            <div class="menu-top">
+                <div id="menu-logo">Welk Lidwoord?</div>
+
+                <div id="tagline">
+                    <div class="tagline-main">Sleep het juiste lidwoord naar de woorden</div>
+                    <div class="tagline-sub">Kies welke set van twee woorden om te spelen</div>
+                    </div>
+                    </div>
+                    
+              
+
+
+      <div class="menu-buttons">
+<button class="menu-btn game-button" onclick="startMode('dehet')">De / Het</button>
+<button class="menu-btn game-button" onclick="startMode('diedat')">Die / Dat</button>
+<button class="menu-btn game-button" onclick="startMode('dezedit')">Deze / Dit</button>
+        </div>
+
+<button class="menu-btn small-btn" onclick="openOptions()">Over</button>
+
+        </div>
+
+     
+
+
+
+    <div id="game-container">
+
+
+
+    <div id="game-screen">
+        <div id="word-row">
+            <div id="dropzone">?</div>
+            <div id="word"></div>
+        </div>
+
+        <div>
+            <div id="de" class="drag" draggable="true">de</div>
+            <div id="het" class="drag" draggable="true">het</div>
+        </div>
+
+        <div id="progress"></div>
+        <div id="score"></div>
+    </div>
+
+    <div id="result-screen" style="display:none;">
+        <h2 id="result-text"></h2>
+    </div>
+
+    <div id="funfact-screen" style="display:none;">
+        <h2>Laadfeitje:</h2>
+        <p id="funfact-text"></p>
+    </div>
+
+    <div id="round-screen" style="display:none;">
+        <h2 id="round-text"></h2>
+        <button onclick="nextRound()">Volgende Ronde</button>
+        <button onclick="goToStart()">Terug naar menu</button>
+    </div>
+
+
+    <div id="options-screen" style="display:none;">
+    <h2>Uitleg</h2>
+
+    <p>Sleep het juiste lidwoord naar het woord dat in het midden staat.</p>
+
+    <p>Kies eerst een spelmodus:</p>
+
+    <ul>
+        <li><b>De / Het</b> → kies het juiste lidwoord</li>
+        <li><b>Die / Dat</b> → kies het juiste aanwijzend woord</li>
+        <li><b>Deze / Dit</b> → andere set woorden</li>
+    </ul>
+
+    <button onclick="goToMenu()">Terug</button>
+</div>
+
+ 
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+let round = 1;
+let totalScore = 0;
+let shuffledFunFacts = [];
+let funFactIndex = 0;
+
+let gameMode = "dehet";
+
+
+
+
+
+    const words = [
+"plant","idee","misverstand","kist","appel","banaan","citroen","algemeen","staat","politiek",
+"land","Antillen","school","boek","was","mandje","vlinder","vogel","stier","gevoel",
+"schep","emmer","concept","huis","plaats","weg","jaar","kamerlid","toepassing",
+"kerk","aas","hartje","studio","dynamo","westen","positie",
+"ambassadeur","kooi","familie","straat","raam","bloem","vliegtuig","hotel","geur",
+"zin","succes","argument","koffie","whisky","jenever","gedrag","activiteit","persoon",
+"put","bronwater","boerderij","hooi","windroos","revolutie","laptop","bos","fontein",
+"werk","lawaai","getal","meisje","goedheid","opzicht","salade","televisie","wedstrijd",
+"waterpolo","ei","pilaar","raad","trek","filosofie","ligging","pet","vriendin","regen",
+"miljoen","ezel","canvas","enthousiasme","boeddhisme","viool","saxofoon","draaikolk","watergolf",
+"vulkaan","planeet","bed","structuur","ufo","Nederland","leraar","aandacht", "voordeel"
+    ];
+
+const answers = {
+"plant":"de", 
+"idee":"het",
+"misverstand":"het",
+"kist":"de",
+"appel":"de",
+"banaan":"de",
+"citroen":"de",
+"algemeen":"het",
+"staat":"de",
+"politiek":"de",
+"land":"het",
+"Antillen":"de",
+"school":"de",
+"boek":"het",
+"was":"de",
+"mandje":"het",
+"vlinder":"de",
+"vogel":"de",
+"stier":"de",
+"gevoel":"het",
+"schep":"de",
+"emmer":"de",
+"concept":"het",
+"huis":"het",
+"plaats":"de",
+"weg":"de",
+"jaar":"het",
+"kamerlid":"het",
+"toepassing":"de",
+"kerk":"de",
+"aas":"het",
+"hartje":"het",
+"studio":"de",
+"dynamo":"de",
+"westen":"het",
+"positie":"de",
+"ambassadeur":"de",
+"kooi":"de",
+"familie":"de",
+"straat":"de",
+"raam":"het",
+"bloem":"de",
+"vliegtuig":"het",
+"hotel":"het",
+"geur":"de",
+"zin":"de",
+"succes":"het",
+"argument":"het",
+"koffie":"de",
+"whisky":"de",
+"jenever":"de",
+"gedrag":"het",
+"activiteit":"de",
+"persoon":"de",
+"put":"de",
+"bronwater":"het",
+"boerderij":"de", 
+"hooi":"het",
+"windroos":"de",
+"revolutie":"de",
+"laptop":"de",
+"bos":"het",
+"fontein":"de",
+"werk":"het",
+"lawaai":"het",
+"getal":"het",
+"meisje":"het",
+"goedheid":"de",
+"opzicht":"het",
+"salade":"de",
+"televisie":"de",
+"wedstrijd":"de",
+"waterpolo":"het",
+"ei":"het",
+"pilaar":"de",
+"raad":"de",
+"trek":"de",
+"filosofie":"de",
+"ligging":"de",
+"pet":"de",
+"vriendin":"de",
+"regen":"de",
+"miljoen":"het",
+"ezel":"de",
+"canvas":"het",
+"enthousiasme":"het",
+"boeddhisme":"het",
+"viool":"de",
+"saxofoon":"de",
+"draaikolk":"de",
+"watergolf":"de",
+"vulkaan":"de",
+"planeet":"de",
+"bed":"het",
+"structuur":"de",
+"ufo":"de",
+"Nederland":"het",
+"leraar":"de",
+"aandacht":"de",
+"voordeel":"het"
+};
+
+const answersDiedat = {
+"plant":"die",
+"idee":"dat",
+"misverstand":"dat",
+"kist":"die",
+"appel":"die",
+"banaan":"die",
+"citroen":"die",
+"algemeen":"dat",
+"staat":"die",
+"politiek":"die",
+"land":"dat",
+"Antillen":"die",
+"school":"die",
+"boek":"dat",
+"was":"die",
+"mandje":"dat",
+"vlinder":"die",
+"vogel":"die",
+"stier":"die",
+"gevoel":"dat",
+"schep":"die",
+"emmer":"die",
+"concept":"dat",
+"huis":"dat",
+"plaats":"die",
+"weg":"die",
+"jaar":"dat",
+"kamerlid":"dat",
+"toepassing":"die",
+"kerk":"die",
+"aas":"dat",
+"hartje":"dat",
+"studio":"die",
+"dynamo":"die",
+"westen":"dat",
+"positie":"die",
+"ambassadeur":"die",
+"kooi":"die",
+"familie":"die",
+"straat":"die",
+"raam":"dat",
+"bloem":"die",
+"vliegtuig":"dat",
+"hotel":"dat",
+"geur":"die",
+"zin":"die",
+"succes":"dat",
+"argument":"dat",
+"koffie":"die",
+"whisky":"die",
+"jenever":"die",
+"gedrag":"dat",
+"activiteit":"die",
+"persoon":"die",
+"put":"die",
+"bronwater":"dat",
+"boerderij":"die",
+"hooi":"dat",
+"windroos":"die",
+"revolutie":"die",
+"laptop":"die",
+"bos":"dat",
+"fontein":"die",
+"werk":"dat",
+"lawaai":"dat",
+"getal":"dat",
+"meisje":"dat",
+"goedheid":"die",
+"opzicht":"dat",
+"salade":"die",
+"televisie":"die",
+"wedstrijd":"die",
+"waterpolo":"dat",
+"ei":"dat",
+"pilaar":"die",
+"raad":"die",
+"trek":"die",
+"filosofie":"die",
+"ligging":"die",
+"pet":"die",
+"vriendin":"die",
+"regen":"die",
+"miljoen":"dat",
+"ezel":"die",
+"canvas":"dat",
+"enthousiasme":"dat",
+"boeddhisme":"dat",
+"viool":"die",
+"saxofoon":"die",
+"draaikolk":"die",
+"watergolf":"die",
+"vulkaan":"die",
+"planeet":"die",
+"bed":"dat",
+"structuur":"die",
+"ufo":"die",
+"Nederland":"dat",
+"leraar":"die",
+"aandacht":"die",
+"voordeel":"dat"
+};
+
+
+const answersDezedit = {
+"plant":"deze",
+"idee":"dit",
+"misverstand":"dit",
+"kist":"deze",
+"appel":"deze",
+"banaan":"deze",
+"citroen":"deze",
+"algemeen":"dit",
+"staat":"deze",
+"politiek":"deze",
+"land":"dit",
+"Antillen":"deze",
+"school":"deze",
+"boek":"dit",
+"was":"deze",
+"mandje":"dit",
+"vlinder":"deze",
+"vogel":"deze",
+"stier":"deze",
+"gevoel":"dit",
+"schep":"deze",
+"emmer":"deze",
+"concept":"dit",
+"huis":"dit",
+"plaats":"deze",
+"weg":"deze",
+"jaar":"dit",
+"kamerlid":"dit",
+"toepassing":"deze",
+"kerk":"deze",
+"aas":"dit",
+"hartje":"dit",
+"studio":"deze",
+"dynamo":"deze",
+"westen":"dit",
+"positie":"deze",
+"ambassadeur":"deze",
+"kooi":"deze",
+"familie":"deze",
+"straat":"deze",
+"raam":"dit",
+"bloem":"deze",
+"vliegtuig":"dit",
+"hotel":"dit",
+"geur":"deze",
+"zin":"deze",
+"succes":"dit",
+"argument":"dit",
+"koffie":"deze",
+"whisky":"deze",
+"jenever":"deze",
+"gedrag":"dit",
+"activiteit":"deze",
+"persoon":"deze",
+"put":"deze",
+"bronwater":"dit",
+"boerderij":"deze",
+"hooi":"dit",
+"windroos":"deze",
+"revolutie":"deze",
+"laptop":"deze",
+"bos":"dit",
+"fontein":"deze",
+"werk":"dit",
+"lawaai":"dit",
+"getal":"dit",
+"meisje":"dit",
+"goedheid":"deze",
+"opzicht":"dit",
+"salade":"deze",
+"televisie":"deze",
+"wedstrijd":"deze",
+"waterpolo":"dit",
+"ei":"dit",
+"pilaar":"deze",
+"raad":"deze",
+"trek":"deze",
+"filosofie":"deze",
+"ligging":"deze",
+"pet":"deze",
+"vriendin":"deze",
+"regen":"deze",
+"miljoen":"dit",
+"ezel":"deze",
+"canvas":"dit",
+"enthousiasme":"dit",
+"boeddhisme":"dit",
+"viool":"deze",
+"saxofoon":"deze",
+"draaikolk":"deze",
+"watergolf":"deze",
+"vulkaan":"deze",
+"planeet":"deze",
+"bed":"dit",
+"structuur":"deze",
+"ufo":"deze",
+"Nederland":"dit",
+"leraar":"deze",
+"aandacht":"deze",
+"voordeel":"dit"
+};
+
+
+let selectedWords = [];
+let current = 0;
+let score = 0;
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+return array;
+}
+
+
+
+let currentAnswers = answers;
+
+function startMode(mode) {
+    gameMode = mode;
+
+    if (mode === "dehet") currentAnswers = answers;
+    if (mode === "diedat") currentAnswers = answersDiedat;
+    if (mode === "dezedit") currentAnswers = answersDezedit;
+
+    updateDragButtons(mode);
+
+    document.getElementById("menu-container").style.display = "none";
+
+    startGame();
+}
+
+function startGame() {
+hideAllScreens();
+    document.getElementById("game-container").style.display = "flex";
+
+    let roundSize;
+
+    if (round === 1) roundSize = 10;
+    else if (round === 2) roundSize = 15;
+    else if (round === 3) roundSize = 20;
+
+    selectedWords = shuffle([...words]).slice(0, roundSize);
+    current = 0;
+
+    prepareFunFacts();
+
+    showWord();
+}
+
+function showWord() {
+    document.getElementById("game-screen").style.display = "flex";
+
+
+    document.getElementById("word").textContent = selectedWords[current];
+    document.getElementById("dropzone").textContent = "?";
+
+const dropzone = document.getElementById("dropzone");
+dropzone.style.background = "white";
+
+    document.getElementById("progress").textContent = 
+`Ronde ${round} - Woord ${current + 1} / ${selectedWords.length}`;
+}
+
+const funFacts = [
+    "Wist je dat 'het' vaak wordt gebruikt voor verkleinwoorden?",
+    "De meeste woorden zijn 'de-woorden'!",
+    "'Het' wordt vaak gebruikt voor talen en sporten.",
+    "Nieuwe woorden zijn bijna altijd 'het-woorden'.",
+    "Meervoud gebruikt altijd 'de'!",
+    "De twee verschillende keuzes eindigen allemaal op een 'e' of 'f'.",
+    "Woorden die eindigen op '-je' zijn altijd bijna 't' woorden.",
+    "Woorden die met mensen te maken hebben zijn bijna altijd 'e' woorden.",
+    "Alle verkleinwoorden zoals 'huisje' zijn altijd 'het'.",
+    "Woorden die eindigen op -heid zijn altijd 'de'.",
+    "Woorden die eindigen op -ing zijn meestal 'de'.",
+    "Talen zoals Nederlands en Engels krijgen 'het'.",
+    "Sporten zoals voetbal en tennis gebruiken 'het'.",
+    "Veel woorden uit andere talen krijgen 'het'.",
+    "Boomnamen zijn meestal 'de-woorden'.",
+    "Vruchten zijn meestal 'de-woorden'.",
+    "Rivieren en bergen zijn vaak 'de-woorden'.",
+    "Metalen zoals goud en zilver krijgen 'het'.",
+    "Stoffen zoals water en zand krijgen vaak 'het'.",
+    "Diminutieven = altijd 'het', geen uitzondering!",
+    "Woorden die eindigen op -isme zijn altijd 'het'.",
+    "Woorden die eindigen op -ment zijn vaak 'het'.",
+    "Richtingen zoals 'het noorden' gebruiken 'het'.",
+    "Woorden die eindigen op -sel zijn vaak 'het'.",
+"Abstracte begrippen zijn vaak 'het'.",
+"Veel Engelse leenwoorden krijgen 'het'.",
+"Woorden die beginnen met 'ge-' zijn vaak 'het'.",
+"Instrumenten zijn meestal 'de'.",
+"De zon en de maan zijn 'de-woorden'.",
+"Het weer gebruikt vaak 'het'.",
+"Veel woorden voor groepen zijn 'de'.",
+"Woorden op -schap zijn vaak 'het'.",
+"Woorden op -te zijn vaak 'de'.",
+"Woorden op -nis zijn vaak 'de'.",
+"Woorden op -um zijn vaak 'het'.",
+"Het alfabet en letters gebruiken 'de'.",
+"Dagen en maanden zijn 'de-woorden'.",
+"Veel dieren zijn 'de-woorden'."
+];
+
+function showFunFact() {
+    document.getElementById("game-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "none";
+
+    const funfactScreen = document.getElementById("funfact-screen");
+    const funfactText = document.getElementById("funfact-text");
+
+    if (funFactIndex >= shuffledFunFacts.length) {
+        shuffledFunFacts = shuffle([...funFacts]);
+        funFactIndex = 0;
+    }
+
+    funfactText.textContent = shuffledFunFacts[funFactIndex];
+    funFactIndex++;
+
+    funfactScreen.style.display = "flex";
+
+    setTimeout(() => {
+        funfactScreen.style.display = "none";
+
+        current++;
+
+        if (current < selectedWords.length) {
+            showWord();
+        } else {
+            showRoundComplete();
+        }
+    }, 3000);
+}
+
+
+function updateDragButtons(mode) {
+    const btn1 = document.getElementById("de");
+    const btn2 = document.getElementById("het");
+
+if (mode === "dehet") {
+    btn1.textContent = "de";
+    btn2.textContent = "het";
+}
+else if (mode === "diedat") {
+    btn1.textContent = "die";
+    btn2.textContent = "dat";
+} 
+else if (mode === "dezedit") {
+    btn1.textContent = "deze";
+    btn2.textContent = "dit";
+}
+
+}
+
+
+function prepareFunFacts() {
+    shuffledFunFacts = shuffle([...funFacts]);
+    funFactIndex = 0;
+}
+
+function showResult(isCorrect, correct) {
+    document.getElementById("game-screen").style.display = "none";
+
+    const resultScreen = document.getElementById("result-screen");
+    const resultText = document.getElementById("result-text");
+
+    let correctLabel = correct;
+
+    let modeText = "";
+    if (gameMode === "dehet") {
+        modeText = "lidwoord";
+    } else if (gameMode === "diedat") {
+        modeText = "aanwijzend woord;"
+    } else if (gameMode === "dezedit") {
+        modeText = "aanwijzend woord";
+    }
+
+    resultText.textContent = isCorrect
+    ? "✅ Goed!" 
+    : `❌ Fout! Het is '${correctLabel}'`;
+
+    resultScreen.style.display = "flex";
+
+    setTimeout(() => {
+        resultScreen.style.display = "none";
+        showFunFact();
+    }, 2000);
+
+}
+
+function showRoundComplete() {
+    document.getElementById("game-screen").style.display = "none";
+
+    const roundScreen = document.getElementById("round-screen");
+    const roundText = document.getElementById("round-text");
+
+    roundText.textContent = `Ronde ${round} voltooid! Score: ${totalScore}`;
+
+    roundScreen.style.display = "flex";
+}
+
+function nextRound() {
+    document.getElementById("round-screen").style.display = "none";
+
+    round++;
+
+    if (round <= 3) {
+        startGame();
+    } else {
+        endGame();
+    }
+}
+
+function goToStart() {
+    document.getElementById("menu-container").style.display = "flex";
+    document.getElementById("game-container").style.display = "none";
+
+    round = 1;
+    totalScore = 0;
+
+}
+
+function hideAllScreens() {
+    const screens = document.querySelectorAll("#game-container > div");
+    screens.forEach(screen => screen.style.display = "none");
+}
+
+function openOptions() {
+    document.getElementById("menu-container").style.display = "none";
+    document.getElementById("game-container").style.display = "block";
+
+    hideAllScreens();
+    document.getElementById("options-screen").style.display = "block";
+}
+
+function goToMenu() {
+    document.getElementById("options-screen").style.display = "none";
+    document.getElementById("game-container").style.display = "none";
+    document.getElementById("menu-container").style.display = "block";
+}
+
+function endGame() {
+    document.getElementById("game-screen").style.display = "none";
+
+    const resultScreen = document.getElementById("result-screen");
+    const resultText = document.getElementById("result-text");
+
+    let message = `Je eindscore is ${totalScore}!\n\n`;
+
+    if (totalScore >= 30) {
+        message += "Top! Je beheerst heel veel lidwoorden al.";
+    } else {
+message += "Hartstikke bezig! Als je oefent, wordt je steeds beter en beter.";
+}
+    message += "\n\n Tips:\n";
+    message += "- Verkleinwoorden = altijd 'het'\n";
+    message += "- Personen = meestal 'de'\n";
+    message += "- Meervoud = altijd 'de'\n";
+    message += "- Woorden op -heid/-ing = 'de'";
+
+    resultText.textContent = message;
+
+
+    resultScreen.style.display = "flex";
+}
+
+
+
+
+document.querySelectorAll('.drag').forEach(el => {
+    el.addEventListener('dragstart', e => {
+        e.dataTransfer.setData("text/plain", e.target.textContent);
+       
+    });
+});
+
+const dropzone = document.getElementById("dropzone");
+
+dropzone.addEventListener('dragover', e => e.preventDefault());
+
+dropzone.addEventListener('drop', (e) => {
+e.preventDefault();
+
+const draggedWord = e.dataTransfer.getData("text/plain");
+let word = selectedWords[current];
+let correct = currentAnswers[word];
+
+if (!correct) {
+    console.warn("Missing word in answers:", word);
+    return;
+}
+
+document.getElementById("dropzone").textContent = draggedWord;
+
+    let isCorrect = draggedWord === correct;
+
+    if (isCorrect) totalScore++;
+    
+dropzone.style.background = isCorrect ? "lightgreen" : "salmon";
+    showResult(isCorrect, correct);
+   
+
+});
+
+
+
+
+window.onload = () => {
+const logoScreen = document.getElementById("logo-screen");
+const startScreen = document.getElementById("start-screen");
+
+startScreen.style.display = "none";
+startScreen.style.opacity = "0";
+
+setTimeout(() => {
+    logoScreen.style.transition = "opacity 0.8s ease";
+        logoScreen.style.opacity = "0";
+
+
+    setTimeout(() => {
+        logoScreen.style.display = "none";
+
+        startScreen.style.display = "flex";
+
+
+
+        requestAnimationFrame(() => {
+            startScreen.style.transition = "opacity 0.8s ease";
+            startScreen.style.opacity = "1";
+        });
+
+    }, 800);
+}, 2000);
+
+
+window.openOptions = openOptions;
+window.goToMenu = goToMenu;
+
+};
+
+</script>
+
+
+
+</body>
+</html>
